@@ -19,6 +19,8 @@ import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
     private static final String[] AUTH_WHITELIST = {
             "/api/auth/**",
+            "/api/content/**",
+            "/saga/**",
             "/.well-known/jwks.json",
             "/actuator/health",
             "/actuator/info"

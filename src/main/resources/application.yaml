@@ -5,6 +5,9 @@ spring:
   application:
     name: api-gateway
 
+  codec:
+    max-in-memory-size: 10MB
+
   cloud:
     gateway:
       default-filters:
@@ -12,7 +15,7 @@ spring:
       routes:
 
         - id: auth-service
-          uri: http://localhost:8081
+          uri: http://localhost:8082
           predicates:
             - Path=/api/auth/**
 
@@ -21,11 +24,21 @@ spring:
           predicates:
             - Path=/api/english/**
 
+        - id: learning-orchestrator-service
+          uri: http://localhost:9005
+          predicates:
+            - Path=/saga/**
+
+        - id: content-service
+          uri: http://localhost:9007
+          predicates:
+            - Path=/api/content/**
+
   security:
     oauth2:
       resourceserver:
         jwk:
-          jwk-set-uri: http://localhost:8081/.well-known/jwks.json
+          jwk-set-uri: http://localhost:8082/.well-known/jwks.json
 
 management:
   tracing:
