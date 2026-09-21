@@ -20,6 +20,7 @@ public class SecurityConfig {
     private static final String[] AUTH_WHITELIST = {
             "/api/auth/**",
             "/api/content/**",
+            "/api/v1/dictionary/**",
             "/saga/**",
             "/.well-known/jwks.json",
             "/actuator/health",
