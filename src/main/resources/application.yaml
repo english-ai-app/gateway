@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 8000
 
 spring:
   application:
@@ -13,6 +13,11 @@ spring:
       default-filters:
         - PreserveHostHeader
       routes:
+        - id: auth-logout
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/auth/logout
+            - Method=POST
 
         - id: auth-service
           uri: http://localhost:8082
@@ -33,6 +38,11 @@ spring:
           uri: http://localhost:9007
           predicates:
             - Path=/api/content/**
+
+        - id: learning-service
+          uri: http://localhost:9008
+          predicates:
+            - Path=/api/learning/**
 
         - id: dictionary-service
           uri: http://localhost:9007

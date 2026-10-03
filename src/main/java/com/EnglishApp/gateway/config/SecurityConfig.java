@@ -18,8 +18,13 @@ import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 @EnableWebFluxSecurity
 public class SecurityConfig {
     private static final String[] AUTH_WHITELIST = {
-            "/api/auth/**",
+            "/api/auth/login",
+            "/api/auth/register",
+            "/api/auth/verify-email",
+            "/api/auth/resend-otp",
+            "/api/auth/refresh",
             "/api/content/**",
+            "/api/learning/**",
             "/api/v1/dictionary/**",
             "/saga/**",
             "/.well-known/jwks.json",
