@@ -23,10 +23,6 @@ public class SecurityConfig {
             "/api/auth/verify-email",
             "/api/auth/resend-otp",
             "/api/auth/refresh",
-            "/api/content/**",
-            "/api/learning/**",
-            "/api/v1/dictionary/**",
-            "/saga/**",
             "/.well-known/jwks.json",
             "/actuator/health",
             "/actuator/info"
@@ -86,4 +82,3 @@ public class SecurityConfig {
         return NimbusReactiveJwtDecoder.withJwkSetUri(jwkUri).build();
     }
 }
-
