@@ -44,6 +44,11 @@ spring:
           predicates:
             - Path=/api/learning/**
 
+        - id: learning-settings
+          uri: http://localhost:9008
+          predicates:
+            - Path=/api/v1/learning-settings/**, /api/v1/learning-settings
+
         - id: notification-service
           uri: http://localhost:9009
           predicates:
@@ -58,7 +63,9 @@ spring:
     oauth2:
       resourceserver:
         jwk:
-          jwk-set-uri: http://localhost:8082/.well-known/jwks.json
+          jwk-set-uri: ${AUTH_SERVICE_JWK_SET_URI:http://localhost:8082/.well-known/jwks.json}
+        jwt:
+          issuer-uri: ${AUTH_SERVICE_ISSUER:auth-service}
 
 management:
   tracing:
