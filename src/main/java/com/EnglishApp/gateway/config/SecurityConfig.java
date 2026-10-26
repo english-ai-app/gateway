@@ -36,16 +36,20 @@ public class SecurityConfig {
     private String issuer;
 
     @Bean
-    SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http) {
+    SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http, @Value("${app.security.oauth-client-registration.allow-anonymous:false}") boolean allowAnonymousOAuthClientCreation) {
         return http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .cors(cors -> cors.configurationSource(corsConfiguration()))
-                .authorizeExchange(exchange -> exchange
-                        .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .pathMatchers(AUTH_WHITELIST).permitAll()
-                        .pathMatchers(HttpMethod.GET, "/api/learning/media/**").permitAll()
-                        .anyExchange().authenticated()
-                )
+                .authorizeExchange(exchange -> {
+                    exchange.pathMatchers(HttpMethod.OPTIONS, "/**").permitAll();
+                    exchange.pathMatchers(AUTH_WHITELIST).permitAll();
+                    if (allowAnonymousOAuthClientCreation) {
+                        exchange.pathMatchers(HttpMethod.POST, "/api/auth/oauth-clients").permitAll();
+                    }
+                    exchange.pathMatchers(HttpMethod.GET, "/api/learning/media/**").permitAll();
+                    exchange.pathMatchers(HttpMethod.GET, "/api/content/media/**").permitAll();
+                    exchange.anyExchange().authenticated();
+                })
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtDecoder(jwtDecoder())))
                 .build();
     }
