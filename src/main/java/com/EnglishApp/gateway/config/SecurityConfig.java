@@ -11,6 +11,18 @@ import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.security.web.server.SecurityWebFilterChain;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverterAdapter;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
+import reactor.core.publisher.Mono;
+
+import java.util.ArrayList;
+import java.util.Collection;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.reactive.CorsConfigurationSource;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
@@ -21,9 +33,11 @@ public class SecurityConfig {
     private static final String[] AUTH_WHITELIST = {
             "/api/auth/login",
             "/api/auth/register",
+            "/api/auth/register/web-admin",
             "/api/auth/verify-email",
             "/api/auth/resend-otp",
             "/api/auth/refresh",
+            "/api/auth/logout",
             "/.well-known/jwks.json",
             "/actuator/health",
             "/actuator/info"
@@ -46,12 +60,38 @@ public class SecurityConfig {
                     if (allowAnonymousOAuthClientCreation) {
                         exchange.pathMatchers(HttpMethod.POST, "/api/auth/oauth-clients").permitAll();
                     }
+                    exchange.pathMatchers("/api/learning/admin/**").hasRole("ADMIN");
                     exchange.pathMatchers(HttpMethod.GET, "/api/learning/media/**").permitAll();
                     exchange.pathMatchers(HttpMethod.GET, "/api/content/media/**").permitAll();
                     exchange.anyExchange().authenticated();
                 })
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtDecoder(jwtDecoder())))
+                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt
+                        .jwtDecoder(jwtDecoder())
+                        .jwtAuthenticationConverter(jwtAuthenticationConverter())
+                ))
                 .build();
+    }
+
+    private Converter<Jwt, Mono<AbstractAuthenticationToken>> jwtAuthenticationConverter() {
+        JwtGrantedAuthoritiesConverter scopeAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(jwt -> {
+            Collection<GrantedAuthority> authorities = new ArrayList<>();
+            Collection<GrantedAuthority> scopeAuthorities = scopeAuthoritiesConverter.convert(jwt);
+            if (scopeAuthorities != null) {
+                authorities.addAll(scopeAuthorities);
+            }
+            Object rolesClaim = jwt.getClaims().get("roles");
+            if (rolesClaim instanceof Collection<?> roles) {
+                roles.stream()
+                        .filter(String.class::isInstance)
+                        .map(String.class::cast)
+                        .map(SimpleGrantedAuthority::new)
+                        .forEach(authorities::add);
+            }
+            return authorities;
+        });
+        return new ReactiveJwtAuthenticationConverterAdapter(converter);
     }
 
     @Bean
@@ -67,7 +107,6 @@ public class SecurityConfig {
         corsConfig.addAllowedMethod(HttpMethod.DELETE);
 
         corsConfig.addAllowedHeader(HttpHeaders.ORIGIN);
-        corsConfig.addAllowedHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN);
         corsConfig.addAllowedHeader(HttpHeaders.AUTHORIZATION);
         corsConfig.addAllowedHeader(HttpHeaders.CONTENT_TYPE);
         corsConfig.addAllowedHeader(HttpHeaders.ACCEPT_LANGUAGE);

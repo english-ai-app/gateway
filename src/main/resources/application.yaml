@@ -12,6 +12,7 @@ spring:
     gateway:
       default-filters:
         - PreserveHostHeader
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin RETAIN_UNIQUE
       routes:
         - id: auth-logout
           uri: http://localhost:8082
@@ -43,6 +44,11 @@ spring:
           uri: http://localhost:9008
           predicates:
             - Path=/api/learning/**
+
+        - id: gamification-service
+          uri: ${GAMIFICATION_SERVICE_URL:http://localhost:9010}
+          predicates:
+            - Path=/api/gamification/**
 
         - id: learning-settings
           uri: http://localhost:9008
