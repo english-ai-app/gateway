@@ -15,33 +15,33 @@ spring:
         - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin RETAIN_UNIQUE
       routes:
         - id: auth-logout
-          uri: http://localhost:8082
+          uri: ${AUTH_SERVICE_URL:http://localhost:8082}
           predicates:
             - Path=/api/auth/logout
             - Method=POST
 
         - id: auth-service
-          uri: http://localhost:8082
+          uri: ${AUTH_SERVICE_URL:http://localhost:8082}
           predicates:
             - Path=/api/auth/**
 
         - id: english-service
-          uri: http://localhost:9002
+          uri: ${ENGLISH_SERVICE_URL:http://localhost:9002}
           predicates:
             - Path=/api/english/**
 
         - id: learning-orchestrator-service
-          uri: http://localhost:9005
+          uri: ${LEARNING_ORCHESTRATOR_SERVICE_URL:http://localhost:9005}
           predicates:
             - Path=/saga/**
 
         - id: content-service
-          uri: http://localhost:9007
+          uri: ${CONTENT_SERVICE_URL:http://localhost:9007}
           predicates:
             - Path=/api/content/**
 
         - id: learning-service
-          uri: http://localhost:9008
+          uri: ${LEARNING_SERVICE_URL:http://localhost:9008}
           predicates:
             - Path=/api/learning/**
 
@@ -51,17 +51,17 @@ spring:
             - Path=/api/gamification/**
 
         - id: learning-settings
-          uri: http://localhost:9008
+          uri: ${LEARNING_SERVICE_URL:http://localhost:9008}
           predicates:
             - Path=/api/v1/learning-settings/**, /api/v1/learning-settings
 
         - id: notification-service
-          uri: http://localhost:9009
+          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:9009}
           predicates:
             - Path=/api/notifications/**
 
         - id: dictionary-service
-          uri: http://localhost:9007
+          uri: ${CONTENT_SERVICE_URL:http://localhost:9007}
           predicates:
             - Path=/api/v1/dictionary/**
 
