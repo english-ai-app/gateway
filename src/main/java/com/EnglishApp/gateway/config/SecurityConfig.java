@@ -57,6 +57,9 @@ public class SecurityConfig {
                 .authorizeExchange(exchange -> {
                     exchange.pathMatchers(HttpMethod.OPTIONS, "/**").permitAll();
                     exchange.pathMatchers(AUTH_WHITELIST).permitAll();
+                    exchange.pathMatchers(HttpMethod.GET, "/api/learning/courses/payments/vnpay/ipn").permitAll();
+                    exchange.pathMatchers(HttpMethod.POST, "/api/learning/courses/payments/vnpay/ipn").permitAll();
+                    exchange.pathMatchers("/api/content/courses/internal/**").denyAll();
                     if (allowAnonymousOAuthClientCreation) {
                         exchange.pathMatchers(HttpMethod.POST, "/api/auth/oauth-clients").permitAll();
                     }
@@ -110,6 +113,7 @@ public class SecurityConfig {
         corsConfig.addAllowedHeader(HttpHeaders.AUTHORIZATION);
         corsConfig.addAllowedHeader(HttpHeaders.CONTENT_TYPE);
         corsConfig.addAllowedHeader(HttpHeaders.ACCEPT_LANGUAGE);
+        corsConfig.addAllowedHeader("Idempotency-Key");
         corsConfig.addAllowedHeader("X-Requested-With");
         corsConfig.addAllowedHeader("X-Tenant");
         corsConfig.addAllowedHeader("X-System-Type");

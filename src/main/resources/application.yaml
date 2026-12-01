@@ -56,9 +56,11 @@ spring:
             - Path=/api/v1/learning-settings/**, /api/v1/learning-settings
 
         - id: notification-service
-          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:9009}
+          uri: ${NOTIFICATION_SERVICE_URL:${app.notification-service.url:http://localhost:9009}}
           predicates:
             - Path=/api/notifications/**
+          filters:
+            - SetRequestHostHeader=${NOTIFICATION_SERVICE_HOST:${app.notification-service.host:localhost:9009}}
 
         - id: dictionary-service
           uri: ${CONTENT_SERVICE_URL:http://localhost:9007}

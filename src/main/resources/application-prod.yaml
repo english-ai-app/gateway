@@ -1,4 +1,7 @@
 app:
+  notification-service:
+    url: https://notification-service-dev-d00686e65b43.herokuapp.com
+    host: notification-service-dev-d00686e65b43.herokuapp.com
   security:
     oauth-client-registration:
       allow-anonymous: false
