@@ -59,7 +59,8 @@ public class SecurityConfig {
                     exchange.pathMatchers(AUTH_WHITELIST).permitAll();
                     exchange.pathMatchers(HttpMethod.GET, "/api/learning/courses/payments/vnpay/ipn").permitAll();
                     exchange.pathMatchers(HttpMethod.POST, "/api/learning/courses/payments/vnpay/ipn").permitAll();
-                    exchange.pathMatchers("/api/content/courses/internal/**").denyAll();
+                    exchange.pathMatchers("/api/content/courses/internal/**", "/api/content/internal/**").denyAll();
+                    exchange.pathMatchers("/api/content/admin/**").hasRole("ADMIN");
                     if (allowAnonymousOAuthClientCreation) {
                         exchange.pathMatchers(HttpMethod.POST, "/api/auth/oauth-clients").permitAll();
                     }
