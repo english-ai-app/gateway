@@ -30,6 +30,11 @@ spring:
           predicates:
             - Path=/api/english/**
 
+        - id: translation-ai
+          uri: ${AI_PARTICIPANT_SERVICE_URL:http://localhost:9006}
+          predicates:
+            - Path=/api/ai/translation/**, /api/ai/translation
+
         - id: learning-orchestrator-service
           uri: ${LEARNING_ORCHESTRATOR_SERVICE_URL:http://localhost:9005}
           predicates:
