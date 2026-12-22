@@ -70,6 +70,7 @@ public class SecurityConfig {
                     exchange.pathMatchers("/api/learning/courses/admin/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN");
                     exchange.pathMatchers(HttpMethod.GET, "/api/learning/media/**").permitAll();
                     exchange.pathMatchers(HttpMethod.GET, "/api/content/media/**").permitAll();
+                    exchange.pathMatchers(HttpMethod.GET, "/api/gamification/media/**").permitAll();
                     exchange.anyExchange().authenticated();
                 })
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt
