@@ -3,6 +3,9 @@ server:
   address: 0.0.0.0
 
 spring:
+  # Không chỉ định profile thì chạy dev
+  profiles:
+    default: dev
   application:
     name: api-gateway
 
@@ -16,78 +19,73 @@ spring:
         - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin RETAIN_UNIQUE
       routes:
         - id: auth-logout
-          uri: ${AUTH_SERVICE_URL:http://localhost:8082}
+          uri: ${services.auth.url}
           predicates:
             - Path=/api/auth/logout
             - Method=POST
 
         - id: auth-service
-          uri: ${AUTH_SERVICE_URL:http://localhost:8082}
+          uri: ${services.auth.url}
           predicates:
             - Path=/api/auth/**
 
         - id: english-service
-          uri: ${ENGLISH_SERVICE_URL:http://localhost:9002}
+          uri: ${services.english.url}
           predicates:
             - Path=/api/english/**
 
         - id: translation-ai
-          uri: ${AI_PARTICIPANT_SERVICE_URL:http://localhost:9006}
+          uri: ${services.ai-participant.url}
           predicates:
             - Path=/api/ai/translation/**, /api/ai/translation
 
         - id: learning-orchestrator-service
-          uri: ${LEARNING_ORCHESTRATOR_SERVICE_URL:http://localhost:9005}
+          uri: ${services.learning-orchestrator.url}
           predicates:
             - Path=/saga/**
 
         - id: content-service
-          uri: ${CONTENT_SERVICE_URL:http://localhost:9007}
+          uri: ${services.content.url}
           predicates:
             - Path=/api/content/**
 
         - id: learning-service
-          uri: ${LEARNING_SERVICE_URL:http://localhost:9008}
+          uri: ${services.learning.url}
           predicates:
             - Path=/api/learning/**
 
         - id: gamification-service
-          uri: ${GAMIFICATION_SERVICE_URL:http://localhost:9010}
+          uri: ${services.gamification.url}
           predicates:
             - Path=/api/gamification/**
 
         - id: learning-settings
-          uri: ${LEARNING_SERVICE_URL:http://localhost:9008}
+          uri: ${services.learning.url}
           predicates:
             - Path=/api/v1/learning-settings/**, /api/v1/learning-settings
 
         - id: notification-service
-          uri: ${NOTIFICATION_SERVICE_URL:${app.notification-service.url:http://localhost:9009}}
+          uri: ${services.notification.url}
           predicates:
             - Path=/api/notifications/**
           filters:
-            - SetRequestHostHeader=${NOTIFICATION_SERVICE_HOST:${app.notification-service.host:localhost:9009}}
+            - SetRequestHostHeader=${services.notification.host}
 
         - id: dictionary-service
-          uri: ${CONTENT_SERVICE_URL:http://localhost:9007}
+          uri: ${services.content.url}
           predicates:
             - Path=/api/v1/dictionary/**
 
   security:
     oauth2:
       resourceserver:
-        jwk:
-          jwk-set-uri: ${AUTH_SERVICE_JWK_SET_URI:http://localhost:8082/.well-known/jwks.json}
         jwt:
-          issuer-uri: ${AUTH_SERVICE_ISSUER:auth-service}
+          issuer-uri: auth-service
 
 management:
   tracing:
     sampling:
       probability: 0.0
-  zipkin:
-    tracing:
-      endpoint: http://localhost:9411/api/v2/spans
   endpoints:
     web:
       exposure:

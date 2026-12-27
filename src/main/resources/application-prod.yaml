@@ -1,7 +1,30 @@
+services:
+  auth:
+    url: http://auth-service:8082
+  content:
+    url: http://content-service:9007
+  learning:
+    url: http://learning-service:9008
+  learning-orchestrator:
+    url: http://learning-orchestrator-service:9005
+  ai-participant:
+    url: http://ai-participant-service:9006
+  gamification:
+    url: http://gamification-service:9010
+  notification:
+    url: http://notification-service:9009
+    host: notification-service:9009
+  english:
+    url: http://english-service:9002
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwk:
+          jwk-set-uri: http://auth-service:8082/.well-known/jwks.json
+
 app:
-  notification-service:
-    url: https://notification-service-dev-d00686e65b43.herokuapp.com
-    host: notification-service-dev-d00686e65b43.herokuapp.com
   security:
     oauth-client-registration:
       allow-anonymous: false

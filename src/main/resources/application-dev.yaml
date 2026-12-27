@@ -1,4 +1,35 @@
+services:
+  auth:
+    url: http://localhost:8082
+  content:
+    url: http://localhost:9007
+  learning:
+    url: http://localhost:9008
+  learning-orchestrator:
+    url: http://localhost:9005
+  ai-participant:
+    url: http://localhost:9006
+  gamification:
+    url: http://localhost:9010
+  notification:
+    url: http://localhost:9009
+    host: localhost:9009
+  english:
+    url: http://localhost:9002
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwk:
+          jwk-set-uri: http://localhost:8082/.well-known/jwks.json
+
 app:
   security:
     oauth-client-registration:
       allow-anonymous: true
+
+management:
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans
